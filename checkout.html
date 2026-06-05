@@ -1,0 +1,512 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout – Klana Family Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:     #0F6E56;
+    --teal-mid: #1D9E75;
+    --teal-lt:  #E1F5EE;
+    --sand:     #F7F3ED;
+    --sand-dk:  #E8E0D5;
+    --ink:      #1A1814;
+    --ink-mid:  #3D3830;
+    --ink-lt:   #7A7268;
+    --coral:    #D85A30;
+    --gold:     #C49A3C;
+    --cream:    #FDFAF5;
+    --serif:    'Playfair Display', Georgia, serif;
+    --sans:     'DM Sans', sans-serif;
+    --mono:     'DM Mono', monospace;
+    --r:        0.75rem;
+    --r-lg:     1.25rem;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--sand); color: var(--ink); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+  /* NAV */
+  .checkout-nav { background: var(--cream); border-bottom: 1px solid var(--sand-dk); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--teal); text-decoration: none; }
+  .nav-secure { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--ink-lt); }
+  .nav-secure svg { color: var(--teal-mid); }
+  .back-link { font-size: 0.85rem; color: var(--ink-lt); text-decoration: none; display: flex; align-items: center; gap: 0.35rem; transition: color 0.15s; }
+  .back-link:hover { color: var(--teal); }
+
+  /* LAYOUT */
+  .checkout-layout { display: grid; grid-template-columns: 1fr 420px; gap: 2rem; max-width: 1040px; margin: 0 auto; padding: 2.5rem 2rem 4rem; align-items: start; }
+  @media (max-width: 800px) { .checkout-layout { grid-template-columns: 1fr; } .order-summary { order: -1; } }
+
+  /* FORM PANEL */
+  .form-panel { background: var(--cream); border-radius: var(--r-lg); border: 1px solid var(--sand-dk); overflow: hidden; }
+  .form-section { padding: 1.75rem 2rem; border-bottom: 1px solid var(--sand-dk); }
+  .form-section:last-child { border-bottom: none; }
+  .form-section-title { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem; }
+  .form-section-num { width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+  .form-row.full { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.8rem; font-weight: 500; color: var(--ink-mid); letter-spacing: 0.02em; }
+  .field input, .field select { padding: 0.8rem 1rem; border: 1.5px solid var(--sand-dk); border-radius: var(--r); font-family: var(--sans); font-size: 0.95rem; color: var(--ink); background: #fff; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .field input:focus, .field select:focus { border-color: var(--teal-mid); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+  .field input.card-field { font-family: var(--mono); letter-spacing: 0.08em; }
+
+  /* Payment methods */
+  .payment-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .pay-tab { flex: 1; min-width: 100px; padding: 0.65rem 0.75rem; border: 1.5px solid var(--sand-dk); border-radius: var(--r); background: #fff; cursor: pointer; font-family: var(--sans); font-size: 0.82rem; font-weight: 500; color: var(--ink-lt); display: flex; align-items: center; justify-content: center; gap: 0.4rem; transition: all 0.15s; text-align: center; }
+  .pay-tab.active { border-color: var(--teal); background: var(--teal-lt); color: var(--teal); }
+  .pay-tab svg { flex-shrink: 0; }
+  .card-fields { display: none; }
+  .card-fields.show { display: flex; flex-direction: column; gap: 0.85rem; }
+  .paynow-info { display: none; background: var(--teal-lt); border: 1px solid #9FE1CB; border-radius: var(--r); padding: 1.25rem; }
+  .paynow-info.show { display: block; }
+  .paynow-info p { font-size: 0.9rem; color: var(--teal); margin-bottom: 0.75rem; }
+  .paynow-qr { background: #fff; border: 1px solid var(--sand-dk); border-radius: var(--r); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem; font-size: 0.75rem; color: var(--ink-lt); }
+  .paynow-ref { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-mid); background: #fff; padding: 0.4rem 0.75rem; border-radius: 4px; border: 1px solid var(--sand-dk); display: inline-block; }
+  .fps-info { display: none; }
+  .fps-info.show { display: block; }
+
+  /* CTA button */
+  .checkout-btn { width: 100%; padding: 1.05rem; border-radius: 99px; font-family: var(--sans); font-size: 1.05rem; font-weight: 500; background: var(--teal); color: #fff; border: none; cursor: pointer; transition: background 0.2s, transform 0.15s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .checkout-btn:hover { background: var(--teal-mid); transform: translateY(-1px); }
+  .checkout-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .checkout-subtext { text-align: center; font-size: 0.78rem; color: var(--ink-lt); margin-top: 0.75rem; }
+  .trust-row { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; }
+  .trust-badge { font-size: 0.75rem; color: var(--ink-lt); display: flex; align-items: center; gap: 0.3rem; }
+  .trust-badge svg { color: var(--teal-mid); }
+
+  /* ORDER SUMMARY */
+  .order-summary { display: flex; flex-direction: column; gap: 1.25rem; }
+  .summary-card { background: var(--cream); border-radius: var(--r-lg); border: 1px solid var(--sand-dk); overflow: hidden; }
+  .summary-header { background: var(--teal); padding: 1.25rem 1.5rem; }
+  .summary-header h3 { font-family: var(--serif); font-size: 1.15rem; color: #fff; margin-bottom: 0.2rem; }
+  .summary-header p { font-size: 0.82rem; color: rgba(255,255,255,0.65); }
+  .summary-plan-badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 99px; padding: 0.2rem 0.75rem; font-size: 0.72rem; font-weight: 500; color: rgba(255,255,255,0.85); margin-bottom: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .summary-items { padding: 1.25rem 1.5rem; }
+  .summary-item { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.4rem 0; }
+  .summary-item svg { flex-shrink: 0; color: var(--teal-mid); margin-top: 3px; }
+  .summary-item span { font-size: 0.88rem; color: var(--ink-mid); }
+  .summary-divider { height: 1px; background: var(--sand-dk); margin: 0.75rem 0; }
+  .summary-total { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; background: var(--sand); }
+  .summary-total-label { font-size: 0.88rem; color: var(--ink-lt); }
+  .summary-total-price { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+  .summary-total-note { font-size: 0.75rem; color: var(--teal-mid); }
+
+  /* Plan switcher */
+  .plan-switcher { background: var(--cream); border-radius: var(--r-lg); border: 1px solid var(--sand-dk); padding: 1.25rem 1.5rem; }
+  .plan-switcher h4 { font-size: 0.82rem; font-weight: 500; color: var(--ink-lt); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.07em; }
+  .plan-option { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem; border: 1.5px solid var(--sand-dk); border-radius: var(--r); margin-bottom: 0.5rem; cursor: pointer; transition: all 0.15s; background: #fff; }
+  .plan-option:last-child { margin-bottom: 0; }
+  .plan-option.active { border-color: var(--teal); background: var(--teal-lt); }
+  .plan-option input[type=radio] { accent-color: var(--teal); width: 16px; height: 16px; flex-shrink: 0; }
+  .plan-option-content { flex: 1; }
+  .plan-option-name { font-size: 0.9rem; font-weight: 500; color: var(--ink); }
+  .plan-option-desc { font-size: 0.78rem; color: var(--ink-lt); }
+  .plan-option-price { font-family: var(--serif); font-size: 1.1rem; font-weight: 700; color: var(--teal); flex-shrink: 0; }
+
+  /* Guarantee card */
+  .guarantee-card { background: var(--cream); border-radius: var(--r-lg); border: 1px solid var(--sand-dk); padding: 1.25rem 1.5rem; display: flex; gap: 1rem; align-items: flex-start; }
+  .guarantee-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--teal-lt); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .guarantee-icon svg { color: var(--teal); }
+  .guarantee-card h4 { font-family: var(--serif); font-size: 1rem; font-weight: 600; color: var(--ink); margin-bottom: 0.3rem; }
+  .guarantee-card p { font-size: 0.82rem; color: var(--ink-lt); line-height: 1.55; }
+
+  /* Success state */
+  .success-overlay { display: none; position: fixed; inset: 0; background: var(--cream); z-index: 500; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; text-align: center; }
+  .success-overlay.show { display: flex; }
+  .success-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--teal-lt); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .success-icon svg { color: var(--teal); width: 40px; height: 40px; }
+  .success-overlay h2 { font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; }
+  .success-overlay p { font-size: 1rem; color: var(--ink-mid); max-width: 440px; margin-bottom: 2rem; }
+  .success-email-note { background: var(--teal-lt); border: 1px solid #9FE1CB; border-radius: var(--r); padding: 1rem 1.5rem; font-size: 0.9rem; color: var(--teal); max-width: 420px; margin-bottom: 2rem; }
+  .btn-back { background: var(--teal); color: #fff; padding: 0.85rem 2rem; border-radius: 99px; font-family: var(--sans); font-size: 1rem; font-weight: 500; border: none; cursor: pointer; text-decoration: none; display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+  </div>
+  <h2>You're all set! 🎉</h2>
+  <p>Your Family Planner Bundle is ready. Check your inbox — your download link and receipt are on their way.</p>
+  <div class="success-email-note" id="successEmailNote">
+    Sent to: <strong id="successEmail">–</strong>
+  </div>
+  <a href="index.html" class="btn-back">← Back to Klana</a>
+</div>
+
+<div class="checkout-nav">
+  <a href="index.html" class="nav-logo">Klana</a>
+  <div style="display:flex;align-items:center;gap:1.5rem">
+    <a href="index.html" class="back-link">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back
+    </a>
+    <div class="nav-secure">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      Secure checkout
+    </div>
+  </div>
+</div>
+
+<div class="checkout-layout">
+
+  <!-- LEFT: FORM -->
+  <div class="form-panel">
+
+    <!-- Section 1: Contact -->
+    <div class="form-section">
+      <div class="form-section-title">
+        <div class="form-section-num">1</div>
+        Your details
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>First name</label>
+          <input type="text" id="firstName" placeholder="Sarah" autocomplete="given-name">
+        </div>
+        <div class="field">
+          <label>Last name</label>
+          <input type="text" id="lastName" placeholder="Tan" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="form-row full" style="margin-top:0.85rem">
+        <div class="field">
+          <label>Email address</label>
+          <input type="email" id="email" placeholder="sarah@example.com" autocomplete="email">
+        </div>
+      </div>
+      <p style="font-size:0.78rem;color:var(--ink-lt);margin-top:0.6rem">Your download link and receipt will be sent here.</p>
+    </div>
+
+    <!-- Section 2: Payment -->
+    <div class="form-section">
+      <div class="form-section-title">
+        <div class="form-section-num">2</div>
+        Payment
+      </div>
+
+      <div class="payment-tabs">
+        <button class="pay-tab active" onclick="setPayTab('card', this)">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          Card
+        </button>
+        <button class="pay-tab" onclick="setPayTab('paynow', this)">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8H4a2 2 0 00-2 2v4a2 2 0 002 2h1m0-8h14m0 0V6a2 2 0 00-2-2h-1M5 8V6a2 2 0 012-2h10"/></svg>
+          PayNow
+        </button>
+        <button class="pay-tab" onclick="setPayTab('fps', this)">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          FPS / GrabPay
+        </button>
+      </div>
+
+            <!-- Hosted card checkout -->
+      <div class="card-fields show" id="cardFields">
+        <div class="payment-info">
+          <p><strong>Card payments should be handled by Stripe Checkout or another hosted provider.</strong></p>
+          <p>Clicking Complete order will ask your backend to create a secure checkout session. Do not collect raw card numbers in this HTML page.</p>
+        </div>
+      </div>
+
+      <!-- PayNow -->
+      <div class="paynow-info" id="paynowInfo">
+        <p>Scan the QR code below with your bank app, or use UEN <strong>202312345A</strong>.</p>
+        <div class="paynow-qr">QR placeholder</div>
+        <p style="font-size:0.8rem;color:var(--ink-mid);margin-bottom:0.5rem">Reference: <span class="paynow-ref" id="paynowRef">KLANA-XXXXXX</span></p>
+        <p style="font-size:0.78rem;color:var(--ink-lt)">After payment, enter your email above and click "Complete order". We'll verify and send your download link within 15 minutes.</p>
+      </div>
+
+      <!-- FPS / GrabPay -->
+      <div class="fps-info" id="fpsInfo">
+        <div style="background:var(--teal-lt);border:1px solid #9FE1CB;border-radius:var(--r);padding:1rem 1.25rem">
+          <p style="font-size:0.9rem;color:var(--teal);margin-bottom:0.5rem">GrabPay, PayLah!, or FPS</p>
+          <p style="font-size:0.82rem;color:var(--ink-mid)">Send payment to <strong>hello@klana.co</strong> via your preferred app. Include your email in the payment note. We'll confirm and send your download within 15 minutes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Complete -->
+    <div class="form-section">
+      <button class="checkout-btn" id="checkoutBtn" onclick="completeOrder()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        <span id="checkoutBtnText">Complete order — S$67</span>
+      </button>
+      <p class="checkout-subtext">By purchasing you agree to our <a href="#" style="color:var(--teal)">Terms</a> and <a href="#" style="color:var(--teal)">Privacy Policy</a>.</p>
+      <div class="trust-row">
+        <span class="trust-badge">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          256-bit SSL
+        </span>
+        <span class="trust-badge">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          30-day guarantee
+        </span>
+        <span class="trust-badge">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Instant download
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: ORDER SUMMARY -->
+  <div class="order-summary">
+
+    <div class="summary-card">
+      <div class="summary-header">
+        <div class="summary-plan-badge" id="summaryBadge">FAMILY PLANNER BUNDLE</div>
+        <h3 id="summaryTitle">Family Planner Bundle</h3>
+        <p id="summaryDesc">One-time payment · Lifetime access</p>
+      </div>
+      <div class="summary-items" id="summaryItems">
+        <!-- populated by JS -->
+      </div>
+      <div class="summary-total">
+        <div>
+          <div class="summary-total-label">Total today</div>
+          <div class="summary-total-note" id="summaryNote">One-time · No subscription</div>
+        </div>
+        <div style="text-align:right">
+          <div class="summary-total-price" id="summaryPrice">S$67</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan switcher -->
+    <div class="plan-switcher">
+      <h4>Change plan</h4>
+      <label class="plan-option" id="planFree" onclick="setPlan('free')">
+        <input type="radio" name="plan" value="free">
+        <div class="plan-option-content">
+          <div class="plan-option-name">Free Preview</div>
+          <div class="plan-option-desc">5-day Bali PDF — no payment</div>
+        </div>
+        <div class="plan-option-price">S$0</div>
+      </label>
+      <label class="plan-option active" id="planBundle" onclick="setPlan('bundle')">
+        <input type="radio" name="plan" value="bundle" checked>
+        <div class="plan-option-content">
+          <div class="plan-option-name">Family Planner Bundle</div>
+          <div class="plan-option-desc">All templates + guides + tracker</div>
+        </div>
+        <div class="plan-option-price">S$67</div>
+      </label>
+      <label class="plan-option" id="planConcierge" onclick="setPlan('concierge')">
+        <input type="radio" name="plan" value="concierge">
+        <div class="plan-option-content">
+          <div class="plan-option-name">Concierge Plan</div>
+          <div class="plan-option-desc">Custom itinerary for your family</div>
+        </div>
+        <div class="plan-option-price">S$197</div>
+      </label>
+    </div>
+
+    <!-- Guarantee -->
+    <div class="guarantee-card">
+      <div class="guarantee-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+      </div>
+      <div>
+        <h4>30-day money-back guarantee</h4>
+        <p>If the bundle doesn't work for your trip, email us within 30 days and we'll refund in full. No questions, no hassle.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const API_BASE = window.KLANA_API_BASE || '';
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let selectedPaymentMethod = 'card';
+
+  async function postJson(path, payload) {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) throw new Error(data.message || 'Request failed.');
+    return data;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const requestedPlan = params.get('plan') || 'bundle';
+
+  const plans = {
+    free: {
+      badge: 'FREE PREVIEW',
+      title: '5-Day Bali Family Itinerary',
+      desc: 'Free · Backend email capture required',
+      price: 'S$0',
+      btnText: 'Get free download',
+      note: 'No payment required',
+      items: [
+        'Complete 5-day Bali itinerary PDF',
+        'Kid + grandparent activity split',
+        'Accessibility notes for each day',
+        'Email captured before delivery',
+      ]
+    },
+    bundle: {
+      badge: 'FAMILY PLANNER BUNDLE',
+      title: 'Family Planner Bundle',
+      desc: 'One-time payment · Lifetime access',
+      price: 'S$67',
+      btnText: 'Complete order — S$67',
+      note: 'One-time · No subscription',
+      items: [
+        '3 itinerary templates (7 / 10 / 14-day)',
+        '5 destination guides (Bali, BKK, Hanoi, KL, SG)',
+        'Kid + grandparent activity filters',
+        'Group budget tracker spreadsheet',
+        'Printable per-person day views',
+        'Age-group packing checklists',
+        'Lifetime updates included',
+      ]
+    },
+    concierge: {
+      badge: 'CONCIERGE PLAN',
+      title: 'Concierge Plan',
+      desc: 'Per trip · Custom planning',
+      price: 'S$197',
+      btnText: 'Book concierge — S$197',
+      note: 'One-time · 5-day delivery',
+      items: [
+        'Everything in the bundle',
+        'Custom itinerary built for your family',
+        'Accessibility & pace review',
+        '1 round of revisions via email',
+        'Delivered within 5 business days',
+      ]
+    }
+  };
+
+  function renderPlan(plan) {
+    const d = plans[plan];
+    document.getElementById('summaryBadge').textContent = d.badge;
+    document.getElementById('summaryTitle').textContent = d.title;
+    document.getElementById('summaryDesc').textContent = d.desc;
+    document.getElementById('summaryPrice').textContent = d.price;
+    document.getElementById('summaryNote').textContent = d.note;
+    document.getElementById('checkoutBtnText').textContent = d.btnText;
+
+    const itemsEl = document.getElementById('summaryItems');
+    itemsEl.innerHTML = d.items.map(item => `
+      <div class="summary-item">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        <span>${item}</span>
+      </div>
+    `).join('<div class="summary-divider"></div>');
+
+    document.querySelectorAll('.plan-option').forEach(el => el.classList.remove('active'));
+    const map = { free: 'planFree', bundle: 'planBundle', concierge: 'planConcierge' };
+    document.getElementById(map[plan]).classList.add('active');
+    document.querySelector(`input[value="${plan}"]`).checked = true;
+
+    const formSections = document.querySelectorAll('.form-section');
+    formSections[1].style.display = plan === 'free' ? 'none' : '';
+  }
+
+  let currentPlan = plans[requestedPlan] ? requestedPlan : 'bundle';
+  renderPlan(currentPlan);
+
+  function setPlan(plan) {
+    currentPlan = plans[plan] ? plan : 'bundle';
+    renderPlan(currentPlan);
+  }
+
+  function setPayTab(type, el) {
+    selectedPaymentMethod = type;
+    document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('cardFields').classList.toggle('show', type === 'card');
+    document.getElementById('paynowInfo').classList.toggle('show', type === 'paynow');
+    document.getElementById('fpsInfo').classList.toggle('show', type === 'fps');
+
+    if (type === 'paynow') {
+      document.getElementById('paynowRef').textContent = 'KLANA-' + Math.random().toString(36).substr(2,6).toUpperCase();
+    }
+  }
+
+  function getCustomer() {
+    return {
+      firstName: document.getElementById('firstName').value.trim(),
+      lastName: document.getElementById('lastName').value.trim(),
+      email: document.getElementById('email').value.trim(),
+    };
+  }
+
+  function validateCustomer(customer) {
+    if (!customer.firstName || !emailPattern.test(customer.email)) {
+      alert('Please fill in your name and a valid email address.');
+      return false;
+    }
+    return true;
+  }
+
+  function showSuccess(email, message) {
+    document.querySelector('#successOverlay p').textContent = message;
+    document.getElementById('successEmail').textContent = email;
+    document.getElementById('successOverlay').classList.add('show');
+  }
+
+  async function completeOrder() {
+    const customer = getCustomer();
+    if (!validateCustomer(customer)) return;
+
+    const btn = document.getElementById('checkoutBtn');
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="animation:spin 1s linear infinite"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Processing...';
+
+    try {
+      if (currentPlan === 'free') {
+        await postJson('/api/leads', { source: 'checkout_free_plan', plan: currentPlan, ...customer, page: window.location.href });
+        showSuccess(customer.email, 'Your free itinerary request has been captured. Check your inbox for the download link.');
+        return;
+      }
+
+      if (selectedPaymentMethod === 'card') {
+        const data = await postJson('/api/create-checkout-session', {
+          plan: currentPlan,
+          customer,
+          successUrl: `${window.location.origin}${window.location.pathname}?plan=${currentPlan}&paid=1`,
+          cancelUrl: window.location.href,
+        });
+        if (!data.url) throw new Error('Backend did not return a checkout URL.');
+        window.location.href = data.url;
+        return;
+      }
+
+      await postJson('/api/orders', {
+        plan: currentPlan,
+        paymentMethod: selectedPaymentMethod,
+        paymentReference: selectedPaymentMethod === 'paynow' ? document.getElementById('paynowRef').textContent : '',
+        status: 'pending_manual_verification',
+        customer,
+        page: window.location.href,
+      });
+      showSuccess(customer.email, 'Your order details were captured. We will verify your manual payment and email the download link within 15 minutes.');
+    } catch (err) {
+      alert(`${err.message} Start the backend with node server.js and configure payment links before taking live payments.`);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  }
+
+  const style = document.createElement('style');
+  style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+  document.head.appendChild(style);
+</script>
+</body>
+</html>

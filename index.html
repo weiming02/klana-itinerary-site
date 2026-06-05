@@ -1,0 +1,789 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klana – Family Travel Planning for Every Generation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:     #0F6E56;
+    --teal-mid: #1D9E75;
+    --teal-lt:  #E1F5EE;
+    --teal-bg:  #F0FAF5;
+    --sand:     #F7F3ED;
+    --sand-dk:  #E8E0D5;
+    --ink:      #1A1814;
+    --ink-mid:  #3D3830;
+    --ink-lt:   #7A7268;
+    --coral:    #D85A30;
+    --gold:     #C49A3C;
+    --cream:    #FDFAF5;
+    --serif:    'Playfair Display', Georgia, serif;
+    --sans:     'DM Sans', sans-serif;
+    --mono:     'DM Mono', monospace;
+    --r:        0.75rem;
+    --r-lg:     1.25rem;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--cream); color: var(--ink); font-size: 17px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 2rem; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.45s; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(253,250,245,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--sand-dk); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: var(--teal); letter-spacing: -0.02em; }
+  .nav-cta { background: var(--teal); color: #fff; padding: 0.55rem 1.4rem; border-radius: 99px; font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: background 0.2s; cursor: pointer; border: none; font-family: var(--sans); }
+  .nav-cta:hover { background: var(--teal-mid); }
+
+  /* STICKY BUY BAR */
+  .sticky-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 99; background: var(--ink); padding: 0.9rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 -4px 24px rgba(0,0,0,0.2); }
+  .sticky-bar.visible { transform: translateY(0); }
+  .sticky-bar-left { display: flex; align-items: center; gap: 1rem; }
+  .sticky-bar-logo { font-family: var(--serif); font-size: 1.1rem; color: #fff; font-weight: 700; }
+  .sticky-bar-text { font-size: 0.85rem; color: rgba(255,255,255,0.6); display: none; }
+  .sticky-bar-btn { background: #fff; color: var(--teal); padding: 0.65rem 1.75rem; border-radius: 99px; font-size: 0.9rem; font-weight: 500; cursor: pointer; border: none; font-family: var(--sans); white-space: nowrap; transition: transform 0.15s; flex-shrink: 0; }
+  .sticky-bar-btn:hover { transform: translateY(-1px); }
+  .sticky-bar-social { font-size: 0.78rem; color: rgba(255,255,255,0.45); display: flex; align-items: center; gap: 0.4rem; }
+  .sticky-bar-social span { color: #5DCAA5; }
+
+  /* HERO */
+  .hero { background: var(--teal); padding: 6rem 2rem 5rem; position: relative; overflow: hidden; }
+  .hero-pattern { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.06) 0%, transparent 50%), radial-gradient(circle at 10% 80%, rgba(255,255,255,0.04) 0%, transparent 40%); }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 1rem; border-radius: 99px; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.85); margin-bottom: 1.75rem; }
+  .hero-eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: #5DCAA5; display: inline-block; }
+  .hero h1 { font-family: var(--serif); font-size: clamp(2.4rem, 5.5vw, 3.8rem); font-weight: 700; line-height: 1.12; color: #fff; max-width: 720px; margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+  .hero h1 em { font-style: italic; color: #9FE1CB; }
+  .hero-sub { font-size: 1.15rem; color: rgba(255,255,255,0.78); max-width: 560px; margin-bottom: 2.5rem; line-height: 1.65; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+  .btn-primary { background: #fff; color: var(--teal); padding: 0.85rem 2rem; border-radius: 99px; font-size: 1rem; font-weight: 500; text-decoration: none; display: inline-block; transition: transform 0.18s, box-shadow 0.18s; box-shadow: 0 4px 20px rgba(0,0,0,0.15); cursor: pointer; border: none; font-family: var(--sans); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.18); }
+  .btn-ghost { color: rgba(255,255,255,0.8); font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; background: none; border: none; font-family: var(--sans); }
+  .hero-trust { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.15); display: flex; gap: 2.5rem; flex-wrap: wrap; }
+  .trust-item { color: rgba(255,255,255,0.7); font-size: 0.875rem; display: flex; align-items: center; gap: 0.45rem; }
+  .trust-item svg { color: #5DCAA5; flex-shrink: 0; }
+
+  /* SOCIAL PROOF BANNER */
+  .social-proof-banner { background: var(--teal-lt); border-top: 1px solid #9FE1CB; border-bottom: 1px solid #9FE1CB; padding: 0.85rem 2rem; text-align: center; }
+  .social-proof-banner p { font-size: 0.88rem; color: var(--teal); display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+  .social-proof-banner strong { font-weight: 600; }
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-mid); display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
+
+  /* SECTION BASICS */
+  .section-label { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal-mid); margin-bottom: 1rem; display: block; }
+  .section-h2 { font-family: var(--serif); font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink); max-width: 640px; margin-bottom: 1rem; }
+
+  /* PAIN */
+  .pain { background: var(--sand); padding: 5rem 2rem; }
+  .pain-intro { color: var(--ink-mid); max-width: 600px; margin-bottom: 3rem; font-size: 1.05rem; }
+  .pain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+  .pain-card { background: #fff; border-radius: var(--r-lg); padding: 1.5rem; border: 1px solid var(--sand-dk); position: relative; overflow: hidden; }
+  .pain-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--teal-mid); }
+  .pain-icon { width: 40px; height: 40px; border-radius: var(--r); background: var(--teal-lt); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+  .pain-icon svg { width: 20px; height: 20px; color: var(--teal); }
+  .pain-card h3 { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--ink); }
+  .pain-card p { font-size: 0.9rem; color: var(--ink-lt); line-height: 1.6; }
+
+  /* RIBBON */
+  .ribbon { background: var(--teal-lt); border-top: 1px solid #9FE1CB; border-bottom: 1px solid #9FE1CB; padding: 1.5rem 2rem; text-align: center; }
+  .ribbon p { font-family: var(--serif); font-size: 1.1rem; font-style: italic; color: var(--teal); }
+  .ribbon cite { font-family: var(--sans); font-size: 0.8rem; font-style: normal; color: var(--ink-lt); display: block; margin-top: 0.25rem; }
+
+  /* SOLUTION */
+  .solution { padding: 6rem 2rem; background: var(--cream); }
+  .solution-intro { color: var(--ink-mid); max-width: 560px; margin-bottom: 3.5rem; font-size: 1.05rem; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+  .feature { display: flex; gap: 1.25rem; }
+  .feature-num { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: #fff; font-family: var(--serif); font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 0.1rem; }
+  .feature h3 { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--ink); }
+  .feature p { font-size: 0.9rem; color: var(--ink-lt); line-height: 1.65; }
+
+  /* WHAT'S INSIDE */
+  .whats-inside { padding: 6rem 2rem; background: var(--sand); }
+  .items-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .item-card { background: #fff; border-radius: var(--r-lg); padding: 1.4rem 1.5rem; border: 1px solid var(--sand-dk); display: flex; gap: 1rem; align-items: flex-start; }
+  .item-check { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--teal-lt); display: flex; align-items: center; justify-content: center; margin-top: 0.15rem; }
+  .item-check svg { width: 12px; height: 12px; color: var(--teal); }
+  .item-card h4 { font-size: 0.92rem; font-weight: 500; color: var(--ink); margin-bottom: 0.2rem; }
+  .item-card p { font-size: 0.82rem; color: var(--ink-lt); line-height: 1.5; }
+
+  /* PRICING */
+  .pricing { padding: 6rem 2rem; background: var(--cream); }
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.5rem; }
+  .tier { background: #fff; border-radius: var(--r-lg); border: 1px solid var(--sand-dk); padding: 2rem; display: flex; flex-direction: column; transition: transform 0.2s; }
+  .tier:hover { transform: translateY(-4px); }
+  .tier.featured { background: var(--teal); border-color: var(--teal); color: #fff; position: relative; }
+  .tier-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #fff; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 1rem; border-radius: 99px; }
+  .tier-name { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .tier:not(.featured) .tier-name { color: var(--ink-lt); }
+  .tier.featured .tier-name { color: rgba(255,255,255,0.65); }
+  .tier-price { font-family: var(--serif); font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 0.25rem; }
+  .tier:not(.featured) .tier-price { color: var(--ink); }
+  .tier.featured .tier-price { color: #fff; }
+  .tier-cadence { font-size: 0.85rem; margin-bottom: 1.5rem; }
+  .tier:not(.featured) .tier-cadence { color: var(--ink-lt); }
+  .tier.featured .tier-cadence { color: rgba(255,255,255,0.6); }
+  .tier-divider { height: 1px; margin-bottom: 1.5rem; }
+  .tier:not(.featured) .tier-divider { background: var(--sand-dk); }
+  .tier.featured .tier-divider { background: rgba(255,255,255,0.2); }
+  .tier-features { list-style: none; margin-bottom: 2rem; flex: 1; }
+  .tier-features li { font-size: 0.88rem; padding: 0.45rem 0; display: flex; gap: 0.65rem; align-items: flex-start; }
+  .tier:not(.featured) .tier-features li { color: var(--ink-mid); border-bottom: 1px solid var(--teal-lt); }
+  .tier.featured .tier-features li { color: rgba(255,255,255,0.85); border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .tier-features li:last-child { border-bottom: none; }
+  .tick { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; }
+  .tier:not(.featured) .tick { color: var(--teal-mid); }
+  .tier.featured .tick { color: #9FE1CB; }
+  .tier-btn { padding: 0.85rem; border-radius: 99px; text-align: center; font-size: 0.95rem; font-weight: 500; cursor: pointer; text-decoration: none; display: block; transition: background 0.18s, transform 0.15s; border: none; font-family: var(--sans); }
+  .tier-btn:hover { transform: translateY(-1px); }
+  .tier:not(.featured) .tier-btn { background: var(--teal); color: #fff; }
+  .tier.featured .tier-btn { background: #fff; color: var(--teal); }
+
+  /* TESTIMONIALS */
+  .testimonials { padding: 6rem 2rem; background: var(--sand); }
+  .testimonial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+  .testimonial { background: #fff; border-radius: var(--r-lg); padding: 2rem; border: 1px solid var(--sand-dk); position: relative; }
+  .quote-mark { font-family: var(--serif); font-size: 4rem; line-height: 0.5; color: var(--teal-lt); position: absolute; top: 1.5rem; right: 1.5rem; font-weight: 700; }
+  .testimonial blockquote { font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--ink); line-height: 1.65; margin-bottom: 1.25rem; }
+  .testimonial cite { font-size: 0.82rem; color: var(--ink-lt); font-style: normal; display: flex; align-items: center; gap: 0.5rem; }
+  .testimonial cite::before { content: ''; width: 20px; height: 1px; background: var(--sand-dk); }
+  .stars { color: var(--gold); font-size: 0.8rem; margin-bottom: 0.75rem; letter-spacing: 2px; }
+
+  /* FAQ */
+  .faq { padding: 6rem 2rem; background: var(--cream); }
+  .faq-list { max-width: 680px; }
+  .faq-item { border-bottom: 1px solid var(--sand-dk); }
+  .faq-q { width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 1.25rem 0; display: flex; justify-content: space-between; align-items: center; font-family: var(--sans); font-size: 1rem; font-weight: 500; color: var(--ink); gap: 1rem; }
+  .faq-q:hover { color: var(--teal); }
+  .faq-icon { flex-shrink: 0; font-size: 1.25rem; color: var(--teal-mid); transition: transform 0.2s; }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.2s; font-size: 0.93rem; color: var(--ink-mid); line-height: 1.7; }
+  .faq-a.open { max-height: 300px; padding-bottom: 1.25rem; }
+
+  /* FINAL CTA */
+  .final-cta { background: var(--teal); padding: 6rem 2rem; text-align: center; position: relative; overflow: hidden; }
+  .final-cta h2 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; letter-spacing: -0.02em; color: #fff; max-width: 640px; margin: 0 auto 1rem; line-height: 1.15; }
+  .final-cta h2 em { font-style: italic; color: #9FE1CB; }
+  .final-cta p { color: rgba(255,255,255,0.72); max-width: 500px; margin: 0 auto 2.5rem; font-size: 1.05rem; }
+  .guarantee { margin-top: 2rem; display: inline-flex; align-items: center; gap: 0.6rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 0.6rem 1.25rem; border-radius: 99px; font-size: 0.85rem; color: rgba(255,255,255,0.8); }
+
+  /* FOOTER */
+  footer { background: var(--ink); color: rgba(255,255,255,0.45); padding: 2rem; text-align: center; font-size: 0.82rem; }
+  footer a { color: rgba(255,255,255,0.55); text-decoration: none; }
+  .footer-logo { font-family: var(--serif); font-size: 1.1rem; color: rgba(255,255,255,0.7); margin-bottom: 0.5rem; }
+
+  /* ─── PDF PREVIEW MODAL ─── */
+  .modal-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(20,18,14,0.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-box { background: var(--cream); border-radius: 1.25rem; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; position: relative; transform: translateY(20px); transition: transform 0.35s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 32px 80px rgba(0,0,0,0.3); }
+  .modal-overlay.open .modal-box { transform: translateY(0); }
+  .modal-close { position: absolute; top: 1.25rem; right: 1.25rem; background: var(--sand); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; color: var(--ink-lt); display: flex; align-items: center; justify-content: center; z-index: 10; transition: background 0.15s; }
+  .modal-close:hover { background: var(--sand-dk); }
+  .modal-header { background: var(--teal); border-radius: 1.25rem 1.25rem 0 0; padding: 2rem 2rem 1.5rem; }
+  .modal-header h3 { font-family: var(--serif); font-size: 1.5rem; color: #fff; margin-bottom: 0.4rem; }
+  .modal-header p { font-size: 0.88rem; color: rgba(255,255,255,0.7); }
+  .modal-badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 99px; padding: 0.25rem 0.85rem; font-size: 0.75rem; font-weight: 500; color: rgba(255,255,255,0.85); margin-bottom: 1rem; letter-spacing: 0.05em; }
+  /* Email gate */
+  .modal-gate { padding: 2rem; }
+  .modal-gate p { font-size: 0.95rem; color: var(--ink-mid); margin-bottom: 1.5rem; line-height: 1.6; }
+  .gate-form { display: flex; flex-direction: column; gap: 0.85rem; }
+  .gate-form input { padding: 0.85rem 1rem; border: 1.5px solid var(--sand-dk); border-radius: var(--r); font-family: var(--sans); font-size: 0.95rem; color: var(--ink); background: #fff; outline: none; transition: border-color 0.2s; }
+  .gate-form input:focus { border-color: var(--teal-mid); }
+  .gate-form button { background: var(--teal); color: #fff; padding: 0.9rem; border: none; border-radius: 99px; font-family: var(--sans); font-size: 1rem; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+  .gate-form button:hover { background: var(--teal-mid); }
+  .gate-note { font-size: 0.78rem; color: var(--ink-lt); text-align: center; margin-top: 0.25rem; }
+  .gate-status { font-size: 0.82rem; color: var(--teal); text-align: center; min-height: 1.2rem; }
+  /* PDF preview (shown after email) */
+  .modal-pdf { padding: 0 2rem 2rem; display: none; }
+  .modal-pdf.show { display: block; }
+  .pdf-doc { background: #fff; border: 1px solid var(--sand-dk); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 1.5rem; }
+  .pdf-page-header { background: var(--teal); color: #fff; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .pdf-page-header span { font-size: 0.8rem; opacity: 0.7; }
+  .pdf-page-header strong { font-family: var(--serif); font-size: 1rem; }
+  .pdf-content { padding: 1.5rem; }
+  .pdf-day { margin-bottom: 1.75rem; padding-bottom: 1.75rem; border-bottom: 1px dashed var(--sand-dk); }
+  .pdf-day:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .pdf-day-label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal-mid); margin-bottom: 0.3rem; }
+  .pdf-day-title { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: var(--ink); margin-bottom: 0.75rem; }
+  .pdf-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+  .pdf-track { background: var(--sand); border-radius: var(--r); padding: 0.85rem; }
+  .pdf-track-label { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .pdf-track-label.grandparent { color: var(--coral); }
+  .pdf-track-label.kids { color: var(--teal); }
+  .pdf-track ul { list-style: none; }
+  .pdf-track ul li { font-size: 0.8rem; color: var(--ink-mid); padding: 0.2rem 0; display: flex; gap: 0.4rem; align-items: flex-start; }
+  .pdf-track ul li::before { content: '→'; color: var(--ink-lt); flex-shrink: 0; }
+  .pdf-joint { background: var(--teal-lt); border-radius: var(--r); padding: 0.75rem 0.85rem; }
+  .pdf-joint-label { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); margin-bottom: 0.35rem; }
+  .pdf-joint p { font-size: 0.82rem; color: var(--ink-mid); }
+  .pdf-access-note { background: var(--teal-lt); border: 1px solid #9FE1CB; border-radius: var(--r-lg); padding: 1.25rem 1.5rem; text-align: center; }
+  .pdf-access-note p { font-size: 0.88rem; color: var(--teal); margin-bottom: 1rem; }
+  .pdf-access-note strong { font-family: var(--serif); font-size: 1rem; color: var(--ink); display: block; margin-bottom: 0.5rem; }
+
+  @media (max-width: 600px) {
+    .hero, .pain, .solution, .whats-inside, .pricing, .testimonials, .faq, .final-cta { padding: 4rem 1.5rem; }
+    nav { padding: 0.85rem 1.5rem; }
+    .container { padding: 0 1.5rem; }
+    .hero-trust { gap: 1.25rem; }
+    .sticky-bar { flex-wrap: wrap; }
+    .sticky-bar-social { display: none; }
+    .pdf-split { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PDF PREVIEW MODAL -->
+<div class="modal-overlay" id="pdfModal" onclick="handleModalClick(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">&#x2715;</button>
+    <div class="modal-header">
+      <div class="modal-badge">FREE PREVIEW</div>
+      <h3>5-Day Bali Family Itinerary</h3>
+      <p>Includes split-day views, accessibility notes &amp; family tips</p>
+    </div>
+
+    <!-- Email gate -->
+    <div class="modal-gate" id="emailGate">
+      <p>Get the complete 5-day Bali itinerary — with grandparent and kid split-day views — sent to your inbox. No spam, ever.</p>
+      <div class="gate-form">
+        <input type="text" placeholder="Your first name" id="gateName">
+        <input type="email" placeholder="Your email address" id="gateEmail">
+        <button id="gateSubmit" onclick="unlockPreview()">Send me the itinerary →</button>
+      </div>
+      <p class="gate-note">🔒 No spam. Unsubscribe any time. Trusted by 800+ families.</p>
+        <p class="gate-status" id="gateStatus" aria-live="polite"></p>
+    </div>
+
+    <!-- PDF Preview (revealed after email) -->
+    <div class="modal-pdf" id="pdfPreview">
+      <div class="pdf-doc">
+        <div class="pdf-page-header">
+          <strong>Bali Family Itinerary — 5 Days</strong>
+          <span>Klana Preview</span>
+        </div>
+        <div class="pdf-content">
+
+          <div class="pdf-day">
+            <div class="pdf-day-label">Day 1 · Arrival</div>
+            <div class="pdf-day-title">Ubud — Settle In & Slow Start</div>
+            <div class="pdf-split">
+              <div class="pdf-track">
+                <div class="pdf-track-label grandparent">🌿 Grandparents</div>
+                <ul>
+                  <li>Check in, rest, enjoy the villa garden</li>
+                  <li>Afternoon foot massage (on-site)</li>
+                  <li>Shaded walk to the warung at dusk</li>
+                </ul>
+              </div>
+              <div class="pdf-track">
+                <div class="pdf-track-label kids">🌊 Kids &amp; Parents</div>
+                <ul>
+                  <li>Rice terrace walk (30 min, flat path)</li>
+                  <li>Monkey Forest visit</li>
+                  <li>Gelato stop on Jl. Dewi Sita</li>
+                </ul>
+              </div>
+            </div>
+            <div class="pdf-joint">
+              <div class="pdf-joint-label">🍽 Everyone Together — Dinner</div>
+              <p>Bebek Tepi Sawah — rice field views, private room available, menu suits all ages. Book ahead.</p>
+            </div>
+          </div>
+
+          <div class="pdf-day">
+            <div class="pdf-day-label">Day 2 · Culture</div>
+            <div class="pdf-day-title">Temple Morning & Cooking Class</div>
+            <div class="pdf-split">
+              <div class="pdf-track">
+                <div class="pdf-track-label grandparent">🌿 Grandparents</div>
+                <ul>
+                  <li>Pura Tirta Empul — minimal walking, shaded</li>
+                  <li>Traditional offering ceremony (seated)</li>
+                  <li>Return by 11 am, rest before lunch</li>
+                </ul>
+              </div>
+              <div class="pdf-track">
+                <div class="pdf-track-label kids">🌊 Kids &amp; Parents</div>
+                <ul>
+                  <li>Family cooking class (Paon Bali, kid-friendly)</li>
+                  <li>Market visit — kids pick their ingredients</li>
+                  <li>Cook &amp; eat their own lunch</li>
+                </ul>
+              </div>
+            </div>
+            <div class="pdf-joint">
+              <div class="pdf-joint-label">🍽 Everyone Together — Afternoon</div>
+              <p>Tegallalang Rice Terraces — viewpoint only, no steps. Ice cream cart on-site. 45 mins.</p>
+            </div>
+          </div>
+
+          <div class="pdf-day">
+            <div class="pdf-day-label">Day 3 · Beach</div>
+            <div class="pdf-day-title">Seminyak — Pool Day &amp; Sunset</div>
+            <div class="pdf-split">
+              <div class="pdf-track">
+                <div class="pdf-track-label grandparent">🌿 Grandparents</div>
+                <ul>
+                  <li>Villa pool morning, no need to rush</li>
+                  <li>Beach club with sun loungers (shaded section)</li>
+                  <li>Accessible beach entry at La Brisa</li>
+                </ul>
+              </div>
+              <div class="pdf-track">
+                <div class="pdf-track-label kids">🌊 Kids &amp; Parents</div>
+                <ul>
+                  <li>Waterbom Bali (water park, all-day)</li>
+                  <li>Pick-up by 4 pm for sunset together</li>
+                </ul>
+              </div>
+            </div>
+            <div class="pdf-joint">
+              <div class="pdf-joint-label">🌅 Everyone Together — Sunset</div>
+              <p>Ku De Ta beach — arrive 5:30 pm. Flat access, good seating. Watch the sunset as a family.</p>
+            </div>
+          </div>
+
+          <div class="pdf-day">
+            <div class="pdf-day-label">Days 4–5</div>
+            <div class="pdf-day-title">Full days included in the paid bundle</div>
+            <div class="pdf-joint" style="background:var(--sand)">
+              <div class="pdf-joint-label" style="color:var(--ink-lt)">🔒 Upgrade to unlock</div>
+              <p style="color:var(--ink-lt)">Days 4 &amp; 5 include Mount Batur sunrise (accessible viewing point), Nusa Dua snorkelling for kids, and a full group spa morning. Unlock with the bundle.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="pdf-access-note">
+        <strong>Want the full 5-day PDF + 4 more destinations?</strong>
+        <p>Get the complete Family Planner Bundle — all templates, budget tracker, and packing lists included.</p>
+        <button class="tier-btn" style="background:var(--teal);color:#fff;padding:0.85rem 2rem;max-width:320px;margin:0 auto;" onclick="goToCheckout('bundle')">Get the bundle for S$67 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY BUY BAR -->
+<div class="sticky-bar" id="stickyBar">
+  <div class="sticky-bar-left">
+    <div class="sticky-bar-logo">Klana</div>
+    <div class="sticky-bar-social"><span>●</span> 142 families planning this week</div>
+  </div>
+  <button class="sticky-bar-btn" onclick="goToCheckout('bundle')">Get the bundle — S$67</button>
+</div>
+
+<nav>
+  <div class="nav-logo">Klana</div>
+  <button class="nav-cta" onclick="goToCheckout('bundle')">Get the bundle &rarr;</button>
+</nav>
+
+<!-- SOCIAL PROOF BANNER -->
+<div class="social-proof-banner">
+  <p><span class="pulse-dot"></span> <strong>142 families</strong> are planning their SEA trip with Klana this week &nbsp;·&nbsp; ⭐ 4.9 from 280+ purchases</p>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-pattern"></div>
+  <div class="container">
+    <div class="hero-eyebrow reveal"><span></span> Southeast Asia &middot; Multigenerational Travel</div>
+    <h1 class="reveal reveal-delay-1">The whole family wants to go.<br><em>Now someone has to plan it.</em></h1>
+    <p class="hero-sub reveal reveal-delay-2">Klana is the done-for-you planning bundle built for families travelling across Southeast Asia with grandparents, parents, and kids — all at once. Custom itinerary templates, destination guides, and a budget tracker, ready in minutes.</p>
+    <div class="hero-actions reveal reveal-delay-3">
+      <button class="btn-primary" onclick="goToCheckout('bundle')">Get the Family Planner Bundle — S$67</button>
+      <button class="btn-ghost" onclick="document.getElementById('whats-inside').scrollIntoView({behavior:'smooth'})">See what's inside ↓</button>
+    </div>
+    <div class="hero-trust reveal reveal-delay-4">
+      <span class="trust-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Instant digital download
+      </span>
+      <span class="trust-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        30-day money-back guarantee
+      </span>
+      <span class="trust-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Works in Notion, Google Docs &amp; PDF
+      </span>
+      <span class="trust-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Built for SEA by a Singapore family
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN -->
+<section class="pain">
+  <div class="container">
+    <span class="section-label reveal">The problem</span>
+    <h2 class="section-h2 reveal reveal-delay-1">Planning a family trip with grandparents is a completely different problem.</h2>
+    <p class="pain-intro reveal reveal-delay-2">You're not just planning a holiday. You're coordinating three generations, two budgets, and four different opinions about how many steps are too many steps before lunch.</p>
+    <div class="pain-grid">
+      <div class="pain-card reveal reveal-delay-1">
+        <div class="pain-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg></div>
+        <h3>Grandma can't walk 15,000 steps</h3>
+        <p>Generic itineraries don't account for mobility, heat, or the fact that someone in your group needs a nap at 2pm. Every day needs two gears.</p>
+      </div>
+      <div class="pain-card reveal reveal-delay-2">
+        <div class="pain-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+        <h3>Three households, three budgets</h3>
+        <p>Who pays for what? Splitting costs across families without awkwardness is its own full-time job — and most planning tools completely ignore it.</p>
+      </div>
+      <div class="pain-card reveal reveal-delay-3">
+        <div class="pain-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>
+        <h3>53 browser tabs and counting</h3>
+        <p>Research scattered across TripAdvisor, Google Maps, WhatsApp and six different travel blogs. No one has time for this — especially when everyone's watching you plan.</p>
+      </div>
+      <div class="pain-card reveal reveal-delay-4">
+        <div class="pain-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
+        <h3>One itinerary doesn't fit everyone</h3>
+        <p>The kids want the waterpark. Grandpa wants the temple. Your partner wants one afternoon with no agenda. You want everyone happy at dinner.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RIBBON -->
+<div class="ribbon">
+  <p>"I spent three weekends planning our Bali trip. Spreadsheets, WhatsApp polls, three different itinerary drafts. I wish something like this had existed."</p>
+  <cite>— every family trip organiser, ever</cite>
+</div>
+
+<!-- SOLUTION -->
+<section class="solution">
+  <div class="container">
+    <span class="section-label reveal">The solution</span>
+    <h2 class="section-h2 reveal reveal-delay-1">Done-for-you planning that actually accounts for your whole family.</h2>
+    <p class="solution-intro reveal reveal-delay-2">Klana gives you the research, the templates, and the structure — so you spend your energy enjoying the trip, not building the spreadsheet.</p>
+    <div class="features">
+      <div class="feature reveal reveal-delay-1">
+        <div class="feature-num">1</div>
+        <div>
+          <h3>AI-assisted destination research</h3>
+          <p>Every destination guide is built with multigenerational families in mind — accessibility ratings, shaded walking routes, kid-to-grandparent activity ratios, halal and dietary options, and honest transport notes.</p>
+        </div>
+      </div>
+      <div class="feature reveal reveal-delay-2">
+        <div class="feature-num">2</div>
+        <div>
+          <h3>Customisable itinerary templates</h3>
+          <p>Start with a 7, 10, or 14-day structure and make it yours. Split-activity blocks let grandparents rest while the kids explore. Every template exports to a clean PDF each person can actually read.</p>
+        </div>
+      </div>
+      <div class="feature reveal reveal-delay-3">
+        <div class="feature-num">3</div>
+        <div>
+          <h3>Group budget tracker</h3>
+          <p>Allocate costs by household, track spending in SGD, and see exactly what each family owes — before anyone has to ask. No awkward group chats required.</p>
+        </div>
+      </div>
+      <div class="feature reveal reveal-delay-4">
+        <div class="feature-num">4</div>
+        <div>
+          <h3>Printable per-person day views</h3>
+          <p>Grandma gets her printed schedule. The kids get their version. You keep the master. Everyone's on the same trip, with exactly the level of detail they need.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT'S INSIDE -->
+<section class="whats-inside" id="whats-inside">
+  <div class="container">
+    <span class="section-label reveal">What's included</span>
+    <h2 class="section-h2 reveal reveal-delay-1">Everything in the Family Planner Bundle</h2>
+    <p style="color:var(--ink-mid);max-width:520px;margin-bottom:2.5rem" class="reveal reveal-delay-2">One download. Instant access. No app required. Works in Notion, Google Docs, or as a PDF.</p>
+    <div class="items-grid">
+      <div class="item-card reveal reveal-delay-1">
+        <div class="item-check"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <div><h4>3 SEA itinerary templates</h4><p>7-day, 10-day, and 14-day structures with split-activity blocks built in.</p></div>
+      </div>
+      <div class="item-card reveal reveal-delay-2">
+        <div class="item-check"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <div><h4>5 destination guides</h4><p>Bali, Bangkok, Hanoi, Kuala Lumpur, Singapore — each with accessibility notes and family tips.</p></div>
+      </div>
+      <div class="item-card reveal reveal-delay-3">
+        <div class="item-check"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <div><h4>Group budget tracker</h4><p>Per-household cost allocation and a shared running total in SGD.</p></div>
+      </div>
+      <div class="item-card reveal reveal-delay-4">
+        <div class="item-check"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <div><h4>Kid + grandparent activity filters</h4><p>Every activity rated by mobility requirement, shade, and kid-friendliness.</p></div>
+      </div>
+      <div class="item-card reveal">
+        <div class="item-check"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <div><h4>Packing checklist by age group</h4><p>Separate lists for grandparents, adults, and children including SEA-specific essentials.</p></div>
+      </div>
+      <div class="item-card reveal reveal-delay-1">
+        <div class="item-check"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <div><h4>Printable per-person day views</h4><p>Give each family member their own clean schedule. No app required.</p></div>
+      </div>
+      <div class="item-card reveal reveal-delay-2">
+        <div class="item-check"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <div><h4>Lifetime updates</h4><p>New destinations and template updates added regularly — yours forever at no extra cost.</p></div>
+      </div>
+      <div class="item-card reveal reveal-delay-3">
+        <div class="item-check"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+        <div><h4>Works in Notion, Google Docs &amp; PDF</h4><p>No new accounts. No new apps. Plug in to how your family already works.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <span class="section-label reveal">Simple pricing</span>
+    <h2 class="section-h2 reveal reveal-delay-1">Start free. Upgrade when you're ready.</h2>
+    <p style="color:var(--ink-mid);margin-bottom:3rem;max-width:500px" class="reveal reveal-delay-2">No subscriptions. One payment, yours to keep. Try the free lead magnet first — no credit card.</p>
+    <div class="tiers">
+      <div class="tier reveal reveal-delay-1">
+        <div class="tier-name">Free preview</div>
+        <div class="tier-price">S$0</div>
+        <div class="tier-cadence">5-Day Bali Family Itinerary</div>
+        <div class="tier-divider"></div>
+        <ul class="tier-features">
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Complete 5-day Bali itinerary PDF</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Kid + grandparent activity split</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Accessibility notes for each day</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Backend email capture before instant preview</li>
+        </ul>
+        <button class="tier-btn" onclick="openPdfModal()">Download free →</button>
+      </div>
+      <div class="tier featured reveal reveal-delay-2">
+        <div class="tier-badge">Most popular</div>
+        <div class="tier-name">Family Planner Bundle</div>
+        <div class="tier-price">S$67</div>
+        <div class="tier-cadence">One-time · Lifetime access</div>
+        <div class="tier-divider"></div>
+        <ul class="tier-features">
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>3 itinerary templates (7 / 10 / 14-day)</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>5 destination guides (Bali, BKK, Hanoi, KL, SG)</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Kid + grandparent activity filters</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Group budget tracker spreadsheet</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Printable per-person day views</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Age-group packing checklists</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Lifetime updates included</li>
+        </ul>
+        <button class="tier-btn" onclick="goToCheckout('bundle')">Get the bundle →</button>
+      </div>
+      <div class="tier reveal reveal-delay-3">
+        <div class="tier-name">Concierge Plan</div>
+        <div class="tier-price">S$197</div>
+        <div class="tier-cadence">Per trip · Custom planning</div>
+        <div class="tier-divider"></div>
+        <ul class="tier-features">
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Everything in the bundle</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Custom itinerary built for your family</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Accessibility &amp; pace review</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>1 round of revisions via email</li>
+          <li><svg class="tick" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Delivered within 5 business days</li>
+        </ul>
+        <button class="tier-btn" onclick="goToCheckout('concierge')">Book concierge →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="container">
+    <span class="section-label reveal">From families like yours</span>
+    <h2 class="section-h2 reveal reveal-delay-1">The trip everyone still talks about</h2>
+    <div class="testimonial-grid" style="margin-top:2rem">
+      <div class="testimonial reveal reveal-delay-1">
+        <div class="stars">★★★★★</div>
+        <div class="quote-mark">"</div>
+        <blockquote>"I used Klana to plan our Hanoi trip with my in-laws and two kids under 10. The split-day view was a revelation — my mother-in-law had a spa morning while we took the kids to the cooking class, then we all met for lunch. Perfect."</blockquote>
+        <cite>Sarah T., Singapore</cite>
+      </div>
+      <div class="testimonial reveal reveal-delay-2">
+        <div class="stars">★★★★★</div>
+        <div class="quote-mark">"</div>
+        <blockquote>"The accessibility notes saved us from a disaster. We nearly booked a guesthouse with 40 steps and no lift. My father-in-law has a bad knee. The guide flagged it immediately."</blockquote>
+        <cite>Marcus L., Kuala Lumpur</cite>
+      </div>
+      <div class="testimonial reveal reveal-delay-3">
+        <div class="stars">★★★★★</div>
+        <div class="quote-mark">"</div>
+        <blockquote>"I printed the grandparent day views and gave them to my parents the night before. They actually read them. First time my mum knew what was happening before it happened."</blockquote>
+        <cite>Priya R., Jakarta</cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="container">
+    <span class="section-label reveal">Questions</span>
+    <h2 class="section-h2 reveal reveal-delay-1">Everything you want to know</h2>
+    <div class="faq-list reveal reveal-delay-2">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Do I need any special software to use the templates?<span class="faq-icon">+</span></button>
+        <div class="faq-a">No. The templates work in Notion (free plan), Google Docs, Microsoft Word, or as a standalone PDF. If you can open an email attachment, you can use Klana.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Can I customise the itineraries for destinations not included?<span class="faq-icon">+</span></button>
+        <div class="faq-a">Absolutely. The template structure works for any Southeast Asia destination — Luang Prabang, Phuket, Siem Reap, Penang. The 5 destination guides are specific, but the templates themselves are fully flexible.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What if our trip is just parents and kids, no grandparents?<span class="faq-icon">+</span></button>
+        <div class="faq-a">The bundle works brilliantly for any multi-household or large family group. The pace and accessibility features are useful even without elderly members — they're really about making sure the whole group isn't exhausted by day three.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How does the Concierge plan work?<span class="faq-icon">+</span></button>
+        <div class="faq-a">After purchase you'll receive a short intake form about your family — ages, mobility needs, interests, budget, and dates. We'll build a custom itinerary and return it within 5 business days. You get one round of revisions by email.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What's your refund policy?<span class="faq-icon">+</span></button>
+        <div class="faq-a">30-day money-back guarantee, no questions asked. If you download the bundle and it doesn't work for your trip, email us and we'll refund in full.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Are there plans for more destinations?<span class="faq-icon">+</span></button>
+        <div class="faq-a">Yes — Vietnam (Da Nang, Hoi An), the Philippines (Palawan, Cebu), and Cambodia (Siem Reap) are in the pipeline. All bundle buyers get lifetime updates, so every new guide ships to you automatically at no extra cost.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="container">
+    <h2 class="reveal">Stop planning the trip.<br><em>Start taking it.</em></h2>
+    <p class="reveal reveal-delay-1">Download the Family Planner Bundle and have your first itinerary draft done this weekend — not next month.</p>
+    <button class="btn-primary reveal reveal-delay-2" style="font-size:1.05rem;padding:1rem 2.5rem" onclick="goToCheckout('bundle')">Get the bundle for S$67 →</button>
+    <div class="reveal reveal-delay-3">
+      <div class="guarantee">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        30-day money-back guarantee · No questions asked
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Klana</div>
+  <p>Family travel planning for Southeast Asia &nbsp;·&nbsp; Singapore</p>
+  <p style="margin-top:0.5rem"><a href="#">Privacy</a> &nbsp;·&nbsp; <a href="#">Terms</a> &nbsp;·&nbsp; <a href="#">Contact</a></p>
+</footer>
+
+<script>
+  const API_BASE = window.KLANA_API_BASE || '';
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function setGateStatus(message, isError = false) {
+    const status = document.getElementById('gateStatus');
+    status.textContent = message;
+    status.style.color = isError ? 'var(--coral)' : 'var(--teal)';
+  }
+
+  async function postJson(path, payload) {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) throw new Error(data.message || 'Request failed.');
+    return data;
+  }
+
+  // Reveal on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // FAQ toggle
+  function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const icon = btn.querySelector('.faq-icon');
+    const isOpen = answer.classList.contains('open');
+    document.querySelectorAll('.faq-a.open').forEach(a => {
+      a.classList.remove('open');
+      a.previousElementSibling.querySelector('.faq-icon').textContent = '+';
+    });
+    if (!isOpen) { answer.classList.add('open'); icon.textContent = '−'; }
+  }
+
+  // Sticky bar
+  window.addEventListener('scroll', () => {
+    const bar = document.getElementById('stickyBar');
+    if (window.scrollY > 500) bar.classList.add('visible');
+    else bar.classList.remove('visible');
+  });
+
+  // PDF Modal
+  function openPdfModal() {
+    document.getElementById('pdfModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setGateStatus('');
+  }
+  function closeModal() {
+    document.getElementById('pdfModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function handleModalClick(e) {
+    if (e.target === document.getElementById('pdfModal')) closeModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  async function unlockPreview() {
+    const name = document.getElementById('gateName').value.trim();
+    const email = document.getElementById('gateEmail').value.trim();
+    if (!name || !emailPattern.test(email)) {
+      setGateStatus('Please enter your name and a valid email address.', true);
+      return;
+    }
+
+    const btn = document.getElementById('gateSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    setGateStatus('Saving your details...');
+
+    try {
+      await postJson('/api/leads', {
+        source: 'free_pdf_modal',
+        plan: 'free',
+        firstName: name,
+        email,
+        page: window.location.href,
+      });
+      setGateStatus('Saved. Opening your itinerary preview...');
+      document.getElementById('emailGate').style.display = 'none';
+      document.getElementById('pdfPreview').classList.add('show');
+    } catch (err) {
+      setGateStatus(`${err.message} Start the backend with node server.js, then try again.`, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send me the itinerary →';
+    }
+  }
+
+  // Navigate to checkout page
+  function goToCheckout(plan) {
+    const allowedPlans = new Set(['free', 'bundle', 'concierge']);
+    const selectedPlan = allowedPlans.has(plan) ? plan : 'bundle';
+    const url = new URL('checkout.html', window.location.href);
+    url.searchParams.set('plan', selectedPlan);
+    window.location.href = url.toString();
+  }
+</script>
+</body>
+</html>
